@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ServiceCards from '../../components/ServiceCards.astro';
 import HelpBox from '../../components/HelpBox.astro';
+import Faq from '../../components/Faq.astro';
 import { guides } from '../../data/site.js';
 import { rich } from '../../lib/rich.js';
 export function getStaticPaths() { return guides.map((g) => ({ params: { slug: g.slug }, props: { g } })); }
@@ -15,12 +16,13 @@ for (let i = 1; more.length < 3 && i < guides.length; i++) {
 }
 const schema = [
   { '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.description, inLanguage: 'sv', mainEntityOfPage: url,
-    author: { '@type': 'Organization', name: 'Kulla Omtanke' }, publisher: { '@id': 'https://kullaomtanke.se/#foretag' }, datePublished: g.date || '2026-11-22' },
+    author: { '@type': 'Organization', name: 'Kulla Omtanke' }, publisher: { '@id': 'https://kullaomtanke.se/#foretag' }, datePublished: g.date || '2026-11-22', dateModified: g.date || '2026-11-22' },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Start', item: 'https://kullaomtanke.se/' },
     { '@type': 'ListItem', position: 2, name: 'Guider', item: 'https://kullaomtanke.se/guider/' },
     { '@type': 'ListItem', position: 3, name: g.short, item: url } ] },
 ];
+if (g.faq) schema.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
 ---
 <Base title={`${g.title} | Kulla Omtanke`} description={g.description} schema={schema}>
   <article class="wrap page-hero">
@@ -35,6 +37,7 @@ const schema = [
           {sec.list && <ul>{sec.list.map((li) => <li set:html={rich(li)} />)}</ul>}
         </>
       ))}
+      {g.faq && <Faq items={g.faq} heading="Vanliga frågor" />}
       {g.source && <p class="muted">Källa: <a href={g.source.url} rel="noopener">{g.source.name}</a></p>}
       <HelpBox related={g.related || []} />
       <h2>Läs också</h2>
