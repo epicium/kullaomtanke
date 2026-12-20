@@ -31,3 +31,6 @@
   from = "/guider/anhorigstod-hoganas-och-angelholm/"
   to = "/guider/anhorigstod-i-hoganas-kommun/"
   status = 301
+
+[[plugins]]
+  package = "/netlify/plugins/indexnow"
